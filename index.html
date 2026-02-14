@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Will You Be My Valentine?</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #ffd1dc, #ff9eb5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;    
+    }
+
+    .card {
+        background: white;
+        width: 340px;
+        padding: 20px 25px;
+        border-radius: 25px;
+        text-align: center;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        position: fixed;
+    }
+
+    h1 {
+        color: #ff4d6d;
+        font-size: 22px;
+        margin-bottom: 8px;
+        margin-top: 5px;
+    }
+
+    p {
+        margin: 5px 0;
+        font-size: 14px;
+    }
+
+    /* Gift Box Styles */
+    .gift-container {
+        margin: 15px 0;
+        perspective: 1000px;
+        position: relative;
+        min-height: 120px;
+    }
+
+    .gift-box {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto;
+        position: relative;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+    }
+
+    .gift-box:hover {
+        transform: scale(1.05);
+    }
+
+    .gift-body {
+        width: 100%;
+        height: 54px;
+        background: linear-gradient(135deg, #ff4d6d, #ff6b85);
+        border-radius: 8px;
+        position: absolute;
+        bottom: 0;
+        box-shadow: 0 10px 20px rgba(255, 77, 109, 0.3);
+    }
+
+    .gift-lid {
+        width: 110%;
+        height: 20px;
+        background: linear-gradient(135deg, #ff1744, #ff4d6d);
+        border-radius: 8px 8px 4px 4px;
+        position: absolute;
+        top: 6px;
+        left: -5%;
+        box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4);
+        transform-origin: bottom;
+        transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        z-index: 2;
+    }
+
+    .gift-lid::before {
+        content: '';
+        position: absolute;
+        top: -6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 12px;
+        height: 12px;
+        background: #ffd700;
+        border-radius: 50%;
+        box-shadow: 0 3px 8px rgba(255, 215, 0, 0.5);
+    }
+
+    .ribbon-v {
+        width: 10px;
+        height: 54px;
+        background: linear-gradient(90deg, #ffd700, #ffed4e);
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 0;
+        box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+    }
+
+    .ribbon-h {
+        width: 100%;
+        height: 10px;
+        background: linear-gradient(180deg, #ffd700, #ffed4e);
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+    }
+
+    .bow {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 32px;
+        height: 20px;
+    }
+
+    .bow::before,
+    .bow::after {
+        content: '';
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        background: #ffd700;
+        border-radius: 50% 50% 0 50%;
+        box-shadow: 0 2px 8px rgba(255, 215, 0, 0.4);
+    }
+
+    .bow::before {
+        left: 0;
+        transform: rotate(-45deg);
+    }
+
+    .bow::after {
+        right: 0;
+        transform: rotate(45deg);
+    }
+
+    /* Open state */
+    .gift-box.opened .gift-lid {
+        transform: rotateX(-120deg) translateY(-20px);
+        opacity: 0.8;
+    }
+
+    .gift-box.opened .ribbon-v,
+    .gift-box.opened .ribbon-h,
+    .gift-box.opened .bow {
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .gift-box.opened {
+        animation: fadeOut 1s ease forwards;
+        animation-delay: 0.8s;
+    }
+
+    @keyframes fadeOut {
+        to {
+            opacity: 0;
+            transform: scale(0.5);
+            pointer-events: none;
+        }
+    }
+
+    /* Hidden message */
+    .hidden-message {
+        position: absolute;
+        bottom: 8px;
+        left: 50%;
+        transform: translateX(-50%) scale(0);
+        opacity: 0;
+        transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
+        text-align: center;
+        padding: 4px 8px;
+        white-space: nowrap;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        z-index: 1;
+    }
+
+    .gift-box.opened .hidden-message {
+        transform: translateX(-50%) scale(1);
+        opacity: 1;
+        transition-delay: 0.4s;
+    }
+
+    /* Revealed message */
+    .revealed-message {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.8);
+        opacity: 0;
+        transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        pointer-events: none;
+        width: 100%;
+    }
+
+    .revealed-message.show {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+        pointer-events: auto;
+    }
+
+    .revealed-message h2 {
+        color: #ff4d6d;
+        font-size: 19px;
+        margin: 0;
+        animation: glow 2s ease-in-out infinite;
+    }
+
+    @keyframes glow {
+        0%, 100% { text-shadow: 0 0 10px rgba(255, 77, 109, 0.3); }
+        50% { text-shadow: 0 0 20px rgba(255, 77, 109, 0.6); }
+    }
+
+    .cute-img {
+        width: 140px;
+        margin: 12px 0;
+        border-radius: 15px;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+
+    .buttons {
+        margin-top: 15px;
+        position: relative;
+        height: 100px;
+    }
+
+    button {
+        border: none;
+        padding: 10px 24px;
+        font-size: 16px;
+        border-radius: 30px;
+        cursor: pointer;
+        transition: 0.3s;
+        position: absolute;
+    }
+
+    #yesBtn {
+        background: #ff4d6d;
+        color: white;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 0;
+        box-shadow: 0 10px 20px rgba(255,77,109,0.4);
+    }
+
+    #yesBtn:hover {
+        transform: translateX(-50%) scale(1.1);
+    }
+
+    #yesBtn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    #yesBtn:disabled:hover {
+        transform: translateX(-50%) scale(1);
+    }
+
+    /* NO button initially center */
+    #noBtn {
+        background: #f1f1f1;
+        color: #444;
+        left: 50%;
+        top: 10px;
+        transform: translateX(-50%);
+    }
+
+    .shy-text {
+        margin-top: 5px;
+        font-size: 13px;
+        color: #888;
+        font-style: italic;
+    }
+
+    .message {
+        margin-top: 12px;
+        font-size: 15px;
+        color: #666;
+        min-height: 35px;
+        transition: 0.3s;
+    }
+
+    .message.highlighted {
+        background: linear-gradient(135deg, #fff5f7, #ffe0e6);
+        padding: 8px 12px;
+        border-radius: 15px;
+        border: 2px solid #ffb3c1;
+        font-weight: 500;
+        color: #ff4d6d;
+    }
+
+    .love-message {
+        font-size: 20px;
+        color: #ff4d6d;
+        animation: pop 0.5s ease;
+    }
+
+    @keyframes pop {
+        from { transform: scale(0.5); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    .heart {
+        position: absolute;
+        color: #ff4d6d;
+        font-size: 20px;
+        animation: hearts 6s linear infinite;
+    }
+
+    @keyframes hearts {
+        0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+        50% { opacity: 1; }
+        100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+
+    canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+    }
+
+    /* Reply form styles */
+    .reply-form {
+        margin-top: 15px;
+        display: none;
+        animation: slideIn 0.5s ease;
+    }
+
+    .reply-form.show {
+        display: block;
+    }
+
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reply-input {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #ffb3c1;
+        border-radius: 15px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 13px;
+        box-sizing: border-box;
+        margin-bottom: 8px;
+        resize: vertical;
+    }
+
+    .reply-input:focus {
+        outline: none;
+        border-color: #ff4d6d;
+    }
+
+    .send-btn {
+        background: #ff4d6d;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        font-size: 15px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: 0.3s;
+        position: static;
+        box-shadow: 0 5px 15px rgba(255,77,109,0.3);
+    }
+
+    .send-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 20px rgba(255,77,109,0.4);
+    }
+
+    .send-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+
+    .success-message {
+        color: #4CAF50;
+        font-size: 13px;
+        margin-top: 8px;
+        display: none;
+    }
+
+    .success-message.show {
+        display: block;
+        animation: pop 0.5s ease;
+    }
+
+    .click-hint {
+        font-size: 11px;
+        color: #ff4d6d;
+        margin-top: 8px;
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 0.6; }
+        50% { opacity: 1; }
+    }
+</style>
+</head>
+
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="card">
+    <p>Everyone says</p>
+    <h1>" Will you be my valentine ?"💖</h1>
+    <p>But I say</p>
+    
+    <!-- Gift Box Container -->
+    <div class="gift-container">
+        <div class="gift-box" id="giftBox">
+            <div class="bow"></div>
+            <div class="gift-lid"></div>
+            <div class="gift-body">
+                <div class="ribbon-v"></div>
+                <div class="ribbon-h"></div>
+                <div class="hidden-message">Click me! 🎁</div>
+            </div>
+        </div>
+        <p class="click-hint" id="clickHint">👆 Click the gift!</p>
+        
+        <!-- Revealed Message (hidden initially) -->
+        <div class="revealed-message" id="revealedMessage">
+            <h2>"माझ्या आईची सुन होशील काय ?"🤭</h2>
+        </div>
+    </div>
+
+    <img 
+        class="cute-img" 
+        id="mainGif"
+        src="https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif"
+    >
+
+    <div class="buttons">
+        <button id="noBtn">No 😢</button>
+        <button id="yesBtn">Yes 😍</button>
+    </div>
+
+    <div class="shy-text">"No" seems a bit shy 😈</div>
+
+    <div class="message" id="funnyMsg">
+        Please say yes na 😌
+    </div>
+
+    <!-- Reply form (hidden initially) -->
+    <div class="reply-form" id="replyForm">
+        <form action="https://api.web3forms.com/submit" method="POST" id="emailForm">
+            <input type="hidden" name="access_key" value="9489ee4d-6182-4d61-b4de-d823aac44cd4">
+            <input type="hidden" name="subject" value="Reply from Poma 💖">
+            <input type="hidden" name="from_name" value="Poma">
+            <input type="hidden" name="to_email" value="prasadshenavi1444@gmail.com">
+            
+            <textarea 
+                class="reply-input" 
+                name="message"
+                placeholder="Any reply for your Prasad"
+                rows="3"
+                required
+            ></textarea>
+            
+            <button type="submit" class="send-btn" id="sendBtn">Send 💌</button>
+        </form>
+        <div class="success-message" id="successMsg">Message sent! 💖</div>
+    </div>
+</div>
+
+<script>
+    const noBtn = document.getElementById("noBtn");
+    const funnyMsg = document.getElementById("funnyMsg");
+    const gif = document.getElementById("mainGif");
+    const replyForm = document.getElementById("replyForm");
+    const emailForm = document.getElementById("emailForm");
+    const sendBtn = document.getElementById("sendBtn");
+    const successMsg = document.getElementById("successMsg");
+    const giftBox = document.getElementById("giftBox");
+    const revealedMessage = document.getElementById("revealedMessage");
+    const clickHint = document.getElementById("clickHint");
+
+    const messages = [
+        "Think again 😌",
+        "Don't do this to me 😭",
+        "Please no 😢",
+        "This could be a mistake 😳",
+        "I don't want heartbreak 😩"
+    ];
+
+    let clickCount = 0;
+    let firstNoClick = true;
+    let giftOpened = false;
+
+    // Gift box click handler
+    giftBox.addEventListener("click", () => {
+        if (!giftOpened) {
+            giftBox.classList.add("opened");
+            revealedMessage.classList.add("show");
+            clickHint.style.display = "none";
+            giftOpened = true;
+            
+            // Add sparkle effect
+            createSparkles();
+        }
+    });
+
+    function createSparkles() {
+        for (let i = 0; i < 20; i++) {
+            setTimeout(() => {
+                const sparkle = document.createElement("div");
+                sparkle.innerHTML = "✨";
+                sparkle.style.position = "absolute";
+                sparkle.style.left = (giftBox.offsetLeft + Math.random() * 80) + "px";
+                sparkle.style.top = (giftBox.offsetTop + Math.random() * 80) + "px";
+                sparkle.style.fontSize = (Math.random() * 20 + 10) + "px";
+                sparkle.style.animation = "sparkle 1s ease-out forwards";
+                sparkle.style.pointerEvents = "none";
+                
+                const style = document.createElement("style");
+                if (!document.getElementById("sparkle-style")) {
+                    style.id = "sparkle-style";
+                    style.innerHTML = `
+                        @keyframes sparkle {
+                            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+                            100% { transform: scale(1.5) rotate(180deg); opacity: 0; }
+                        }
+                    `;
+                    document.head.appendChild(style);
+                }
+                
+                document.querySelector(".gift-container").appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 1000);
+            }, i * 50);
+        }
+    }
+
+    noBtn.addEventListener("click", () => {
+
+        /* First click → change button text */
+        if (firstNoClick) {
+            noBtn.innerText = "Really? 😳";
+            funnyMsg.innerText = messages[0];
+            funnyMsg.classList.add("highlighted");
+            firstNoClick = false;
+            clickCount++;
+            
+            /* Change to funny GIF */
+            gif.src = "https://media.giphy.com/media/6uGhT1O4sxpi8/giphy.gif";
+        } else {
+            funnyMsg.innerText = messages[clickCount % messages.length];
+            funnyMsg.classList.add("highlighted");
+            clickCount++;
+        }
+
+        /* Move button on click */
+        moveButton();
+    });
+
+    function moveButton() {
+        const card = document.querySelector(".buttons");
+
+        const maxX = card.clientWidth - noBtn.clientWidth;
+        const maxY = card.clientHeight - noBtn.clientHeight;
+
+        const x = Math.random() * maxX;
+        const y = Math.random() * maxY;
+
+        noBtn.style.left = x + "px";
+        noBtn.style.top = y + "px";
+        noBtn.style.transform = "none";
+    }
+
+    /* YES button → Confetti + Happy Dance GIF + Email + Reply Form */
+    document.getElementById("yesBtn").addEventListener("click", (e) => {
+        
+        /* Disable the Yes button */
+        e.target.disabled = true;
+
+        funnyMsg.innerHTML = `<div class="love-message">
+            Finally Poma Accepted 😍💖
+        </div>`;
+        funnyMsg.classList.remove("highlighted");
+
+        /* Change to happy dance GIF */
+        gif.src = "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif";
+
+        /* Show reply form */
+        replyForm.classList.add("show");
+
+        /* Send acceptance email */
+        sendAcceptanceEmail();
+
+        startConfetti();
+    });
+
+    /* Send acceptance email */
+    function sendAcceptanceEmail() {
+        const formData = new FormData();
+        formData.append('access_key', 'e2b8491f-0367-487a-a96d-472c20e227a0');
+        formData.append('subject', 'Poma Accepted! 💖');
+        formData.append('from_name', 'Valentine Page');
+        formData.append('message', 'Finally Poma Accepted 😍💖');
+        formData.append('to_email', 'prasadshenavi1444@gmail.com');
+
+        fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            body: formData
+        }).catch(err => console.log('Email send error:', err));
+    }
+
+    /* Handle reply form submission */
+    emailForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        sendBtn.disabled = true;
+        sendBtn.innerText = "Sending...";
+
+        const formData = new FormData(emailForm);
+
+        try {
+            const response = await fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                successMsg.classList.add("show");
+                emailForm.reset();
+                sendBtn.innerText = "Sent! 💌";
+                
+                setTimeout(() => {
+                    successMsg.classList.remove("show");
+                    sendBtn.disabled = false;
+                    sendBtn.innerText = "Send 💌";
+                }, 3000);
+            } else {
+                alert("Failed to send. Please try again!");
+                sendBtn.disabled = false;
+                sendBtn.innerText = "Send 💌";
+            }
+        } catch (error) {
+            alert("Error sending message. Please try again!");
+            sendBtn.disabled = false;
+            sendBtn.innerText = "Send 💌";
+        }
+    });
+
+    /* Confetti */
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const pieces = [];
+
+    function startConfetti() {
+        for (let i = 0; i < 150; i++) {
+            pieces.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 6 + 4,
+                speed: Math.random() * 3 + 2
+            });
+        }
+        animateConfetti();
+    }
+
+    function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        pieces.forEach(p => {
+            ctx.fillStyle = `hsl(${Math.random()*360}, 100%, 70%)`;
+            ctx.fillRect(p.x, p.y, p.size, p.size);
+            p.y += p.speed;
+
+            if (p.y > canvas.height) {
+                p.y = -10;
+            }
+        });
+
+        requestAnimationFrame(animateConfetti);
+    }
+
+    /* Floating hearts */
+    setInterval(() => {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerText = "💖";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.fontSize = Math.random() * 20 + 10 + "px";
+        document.body.appendChild(heart);
+
+        setTimeout(() => heart.remove(), 6000);
+    }, 400);
+</script>
+
+</body>
+</html>
